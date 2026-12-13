@@ -2,6 +2,8 @@
 
 English | [Русский](README.ru.md)
 
+> **No location permission. One job: show at a glance whether your VPN is connected.**
+
 A small Android home-screen widget that shows your public IP, country
 with flag and city, and whether a VPN is connected. It is a minimal
 replacement for IP Widget (`de.dieterthiess.ipwidget`) for the simple
