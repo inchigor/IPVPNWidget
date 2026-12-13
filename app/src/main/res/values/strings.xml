@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IP и VPN</string>
+    <string name="widget_description">Публичный IP, страна и статус VPN. Без доступа к геолокации.</string>
+</resources>
