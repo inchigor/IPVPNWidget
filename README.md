@@ -41,7 +41,8 @@ hands those out with location (or Nearby Wi-Fi Devices) permission,
 which is the one permission this app exists to avoid. VPN state comes
 from the `TRANSPORT_VPN` transport in `NetworkCapabilities`, public
 IP and country/city from a single GeoIP lookup
-(`api.db-ip.com`, fallback `ipwho.is`).
+(`ipwho.is` requested in your system language, so the city name is
+localized too; fallback `api.db-ip.com`, which always answers in English).
 
 ## How updates work
 

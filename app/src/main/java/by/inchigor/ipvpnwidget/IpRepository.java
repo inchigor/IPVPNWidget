@@ -27,6 +27,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -318,10 +319,12 @@ public final class IpRepository {
     }
 
     private static IpInfo fetchRemote() {
-        // DB-IP is what the original IP Widget uses; ipwho.is is the fallback.
+        // ipwho.is first: it localizes the city name when given a language
+        // (e.g. ?lang=ru returns the city in Russian). DB-IP, which the
+        // original IP Widget uses, always answers in English - kept as fallback.
         String[][] endpoints = {
+                {"https://ipwho.is/?lang=" + geoLanguage(), "ipwho.is"},
                 {"https://api.db-ip.com/v2/free/self", "db-ip"},
-                {"https://ipwho.is/", "ipwho.is"},
         };
         for (String[] ep : endpoints) {
             try {
@@ -342,6 +345,17 @@ public final class IpRepository {
             }
         }
         return null;
+    }
+
+    // ipwho.is expects short codes for most languages ("ru", "de") but
+    // full tags for Chinese and Brazilian Portuguese ("zh-CN", "pt-BR").
+    private static String geoLanguage() {
+        Locale locale = Locale.getDefault();
+        String tag = locale.toLanguageTag().toLowerCase(Locale.ROOT);
+        if (tag.startsWith("zh")) return "zh-CN";
+        if (tag.contains("-br")) return "pt-BR";
+        String lang = locale.getLanguage();
+        return lang.isEmpty() ? "en" : lang;
     }
 
     private static String httpGet(String url) throws Exception {
