@@ -12,8 +12,6 @@ VPN status, battery and last update time.
 ![Android](https://img.shields.io/badge/Android-API%2026%2B-brightgreen)
 ![Java](https://img.shields.io/badge/Java-17-orange)
 
-[Русский](README.ru.md)
-
 </div>
 
 <table>
