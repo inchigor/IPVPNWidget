@@ -281,11 +281,11 @@ public final class IpRepository {
             if (caps != null) {
                 info.vpn = caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN);
                 if (caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                    info.underlying = "Wi-Fi";
+                    info.underlying = context.getString(R.string.transport_wifi);
                 } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
-                    info.underlying = "Мобильная сеть";
+                    info.underlying = context.getString(R.string.transport_mobile);
                 } else if (caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) {
-                    info.underlying = "Ethernet";
+                    info.underlying = context.getString(R.string.transport_ethernet);
                 }
             }
             if (lp != null) info.localIp = firstLocalIp(lp);
@@ -333,6 +333,7 @@ public final class IpRepository {
                 info.ip = ip;
                 info.countryCode = first(json, "countryCode", "country_code");
                 info.countryName = first(json, "countryName", "country");
+                info.city = first(json, "city");
                 info.source = ep[1];
                 Log.i(TAG, "public ip fetched via " + ep[1]);
                 return info;
@@ -374,6 +375,7 @@ public final class IpRepository {
         to.ip = from.ip;
         to.countryCode = from.countryCode;
         to.countryName = from.countryName;
+        to.city = from.city;
         to.source = from.source;
         to.fetchedAt = from.fetchedAt;
     }
@@ -383,6 +385,7 @@ public final class IpRepository {
         info.ip = prefs.getString("ip", "-");
         info.countryCode = prefs.getString("cc", "");
         info.countryName = prefs.getString("cn", "");
+        info.city = prefs.getString("city", "");
         info.source = prefs.getString("src", "");
         info.fetchedAt = prefs.getLong("ts", 0L);
         return info;
@@ -393,6 +396,7 @@ public final class IpRepository {
                 .putString("ip", info.ip)
                 .putString("cc", info.countryCode)
                 .putString("cn", info.countryName)
+                .putString("city", info.city)
                 .putString("src", info.source)
                 .putString("sig", info.signature())
                 .putLong("ts", info.fetchedAt)
@@ -408,12 +412,28 @@ public final class IpRepository {
         return resId == 0 ? R.drawable.bg_plate_60 : resId;
     }
 
-    private static String countryText(IpInfo info, WidgetSettings s) {
-        String name = info.localizedCountryName();
-        String flag = s.showFlag ? IpInfo.flagEmoji(info.countryCode) : "";
-        if (!flag.isEmpty() && !name.isEmpty()) return flag + " " + name;
-        if (!flag.isEmpty()) return flag;
-        return name == null ? "" : name;
+    private static PendingIntent tapPendingIntent(Context context, int widgetId, WidgetSettings s) {
+        Intent intent;
+        PendingIntent pi;
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        switch (s.tapAction) {
+            case WidgetSettings.TAP_SETTINGS:
+                intent = new Intent(context, MainActivity.class);
+                intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+                pi = PendingIntent.getActivity(context, 1000 + widgetId, intent, flags);
+                break;
+            case WidgetSettings.TAP_WIFI_SETTINGS:
+                intent = new Intent(android.provider.Settings.ACTION_WIFI_SETTINGS);
+                pi = PendingIntent.getActivity(context, 2000 + widgetId, intent, flags);
+                break;
+            case WidgetSettings.TAP_REFRESH:
+            default:
+                intent = new Intent(context, IpVpnWidgetProvider.class);
+                intent.setAction(IpVpnWidgetProvider.ACTION_REFRESH);
+                pi = PendingIntent.getBroadcast(context, 3000 + widgetId, intent, flags);
+                break;
+        }
+        return pi;
     }
 
     public static void updateWidgets(Context context, IpInfo info) {
@@ -422,16 +442,11 @@ public final class IpRepository {
                 new ComponentName(context, IpVpnWidgetProvider.class));
         if (ids.length == 0) return;
 
-        Intent refresh = new Intent(context, IpVpnWidgetProvider.class);
-        refresh.setAction(IpVpnWidgetProvider.ACTION_REFRESH);
-        PendingIntent pi = PendingIntent.getBroadcast(
-                context, 0, refresh,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
         for (int id : ids) {
             WidgetSettings s = WidgetSettings.load(context, id);
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_ip_vpn);
-            views.setTextViewText(R.id.tv_status, info.statusLine());
+            views.setTextViewText(R.id.tv_status,
+                    info.statusLine(context.getString(R.string.no_network)));
             views.setTextViewTextSize(R.id.tv_status,
                     android.util.TypedValue.COMPLEX_UNIT_SP, 15 * s.fontScale);
             views.setViewVisibility(R.id.tv_status,
@@ -443,14 +458,14 @@ public final class IpRepository {
             views.setViewVisibility(R.id.tv_ip,
                     s.showPublicIp ? android.view.View.VISIBLE : android.view.View.GONE);
 
-            views.setTextViewText(R.id.tv_country, countryText(info, s));
+            views.setTextViewText(R.id.tv_country, info.countryLine(s.showFlag, s.showCity));
             views.setTextViewTextSize(R.id.tv_country,
                     android.util.TypedValue.COMPLEX_UNIT_SP, 17 * s.fontScale);
             views.setViewVisibility(R.id.tv_country,
                     s.showCountry ? android.view.View.VISIBLE : android.view.View.GONE);
 
             views.setTextViewText(R.id.tv_local,
-                    info.localIp.isEmpty() ? "" : "Локальный IP: " + info.localIp);
+                    info.localIp.isEmpty() ? "" : context.getString(R.string.local_ip_format, info.localIp));
             views.setTextViewTextSize(R.id.tv_local,
                     android.util.TypedValue.COMPLEX_UNIT_SP, 13 * s.fontScale);
             views.setViewVisibility(R.id.tv_local,
@@ -463,13 +478,30 @@ public final class IpRepository {
                 views.setInt(R.id.widget_root, "setBackgroundResource", bgRes);
             }
 
-            views.setTextViewText(R.id.tv_battery, info.batteryLine());
+            views.setTextViewText(R.id.tv_battery, info.batteryLine(context));
             views.setTextViewTextSize(R.id.tv_battery,
                     android.util.TypedValue.COMPLEX_UNIT_SP, 13 * s.fontScale);
             views.setViewVisibility(R.id.tv_battery,
                     s.showBattery ? android.view.View.VISIBLE : android.view.View.GONE);
 
-            views.setOnClickPendingIntent(R.id.widget_root, pi);
+            views.setTextViewText(R.id.tv_updated, info.updatedLine());
+            views.setTextViewTextSize(R.id.tv_updated,
+                    android.util.TypedValue.COMPLEX_UNIT_SP, 11 * s.fontScale);
+            views.setViewVisibility(R.id.tv_updated,
+                    s.showUpdated ? android.view.View.VISIBLE : android.view.View.GONE);
+
+            boolean darkText = s.textColorMode == WidgetSettings.TEXT_BLACK;
+            int mainColor = darkText ? 0xFF000000 : 0xFFFFFFFF;
+            int secondaryColor = darkText ? 0xFF333333 : 0xFFE0E0E0;
+            int tertiaryColor = darkText ? 0xFF555555 : 0xFFBDBDBD;
+            views.setTextColor(R.id.tv_status, mainColor);
+            views.setTextColor(R.id.tv_ip, mainColor);
+            views.setTextColor(R.id.tv_country, mainColor);
+            views.setTextColor(R.id.tv_local, secondaryColor);
+            views.setTextColor(R.id.tv_battery, secondaryColor);
+            views.setTextColor(R.id.tv_updated, tertiaryColor);
+
+            views.setOnClickPendingIntent(R.id.widget_root, tapPendingIntent(context, id, s));
             manager.updateAppWidget(id, views);
         }
     }

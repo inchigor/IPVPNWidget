@@ -1,71 +1,85 @@
-# IP и VPN Widget
+# IP and VPN Widget
 
-Минимальный виджет: публичный IP, страна с флагом и статус VPN.
-Сделан как замена IP Widget (de.dieterthiess.ipwidget) для сценария
-"видеть свой внешний IP и понимать, включен VPN или нет".
+English | [Русский](README.ru.md)
 
-## Чем отличается от оригинала
+A small Android home-screen widget that shows your public IP, country
+with flag and city, and whether a VPN is connected. It is a minimal
+replacement for IP Widget (`de.dieterthiess.ipwidget`) for the simple
+job: "see my external IP and tell if the VPN is actually on".
 
-- Нет геолокации вообще: в манифесте только INTERNET и
-  ACCESS_NETWORK_STATE, оба обычных разрешения без runtime-запроса
-  и без индикатора приватности на Samsung.
-- Нет SSID, BSSID и канала Wi-Fi: именно они тянут ACCESS_FINE_LOCATION
-  или NEARBY_WIFI_DEVICES. Строка "Канал: 52 (5260 MHz)" на скриншоте
-  оригинала - единственное место, которое требует геолокацию.
-- VPN определяется по транспорту сети (TRANSPORT_VPN в
-  NetworkCapabilities из NetworkCallback), а не по смене IP.
+## Features
 
-## Что показывает виджет
+Every line can be turned on and off per widget instance, in the
+settings screen that opens when you place the widget (and from the
+app icon):
 
-Каждая строка включается и выключается в настройках, там же размер
-шрифта (Маленький/Средний/Большой/Огромный) и фон:
+1. Status: `VPN (Wi-Fi)`, `Wi-Fi`, `Mobile network`, `Ethernet` or `No network`
+2. Public IP, e.g. `146.70.196.214`
+3. Country with flag emoji and city, e.g. `Hungary, Budapest` with flag.
+   Flag and city can be disabled independently
+4. Local IP (off by default)
+5. Battery percentage and temperature
+6. Last update time (HH:MM), so you can see the widget is fresh
 
-1. Статус: `VPN (Wi-Fi)`, `Wi-Fi`, `Мобильная сеть`, `Ethernet` или `Нет сети`
-2. Публичный IP, например `146.70.196.214`
-3. Флаг и страну: emoji-флаг из кода страны + локализованное название,
-   флаг отключается отдельно от страны
-4. Локальный IP (по умолчанию выключен)
-5. Батарею: процент и температуру из ACTION_BATTERY_CHANGED
+Look and behaviour settings:
 
-Фон виджета: прозрачный без подложки, плашка или плашка с рамкой,
-прозрачность подложки регулируется слайдером 0-100%. Начальный размер
-при размещении на экране - 3x2 ячейки (меньше, чем стандартные 4x2),
-размер потом можно менять растягиванием.
+- Font size: Small / Medium / Large / Huge (0.8x-1.5x)
+- Background: transparent (text only), plate, or plate with frame,
+  with an opacity slider (0-100%)
+- Text color: white or black
+- Tap action: refresh IP, open widget settings, or open Wi-Fi settings
+- Initial widget size on placement is 3x2 cells; it can be resized
 
-Обновление событийное, без поллинга:
+## No location permission
 
-- NetworkCallback в процессе приложения (смена VPN/Wi-Fi/мобильной сети)
-- Динамический receiver на CONNECTIVITY_ACTION: системный broadcast
-  размораживает замороженный Samsung-ом процесс и виджет обновляется
-  сразу при переключении VPN в локальную сеть и обратно. Манифестный
-  receiver тут не работает (на targetSdk 24+ CONNECTIVITY_ACTION идет
-  только context-registered), а PendingIntent-вариант
-  registerNetworkCallback одноразовый - система отпускает его после
-  первой доставки
-- Тап по виджету - принудительное обновление
-- updatePeriodMillis 30 минут как запасной вариант (меньше система не дает)
+The manifest declares only two normal permissions: `INTERNET` and
+`ACCESS_NETWORK_STATE`. Both are granted at install time without any
+runtime prompt, and neither triggers the privacy indicator on Samsung.
 
-Ограничение платформы: если процесс приложения убит полностью (не
-заморожен), а не просто в кэше, ни один из механизмов не сработает до
-следующего обновления по таймеру или тапа. Лечится на Samsung снятием
-ограничения батареи для приложения: Настройки - Приложения - IP и VPN -
-Батарея - Без ограничений.
+There is deliberately no SSID, BSSID or Wi-Fi channel: Android only
+hands those out with location (or Nearby Wi-Fi Devices) permission,
+which is the one permission this app exists to avoid. VPN state comes
+from the `TRANSPORT_VPN` transport in `NetworkCapabilities`, public
+IP and country/city from a single GeoIP lookup
+(`api.db-ip.com`, fallback `ipwho.is`).
 
-Внешний IP запрашивается у api.db-ip.com (как в оригинале),
-fallback - ipwho.is, с кэшем на 5 минут и минимальной паузой
-между запросами 15 секунд; серия событий одной перестройки сети
-в течение 8 секунд повторно к сервису не ходит.
+## How updates work
 
-## Сборка
+No polling timer for network/IP data:
 
-Нужны Android Studio / JDK 17 и Android SDK (compileSdk 37, target 36).
+- `NetworkCallback` while the app process is alive (VPN, Wi-Fi or
+  mobile changes)
+- a context-registered `CONNECTIVITY_ACTION` receiver - system
+  broadcasts reach a cached app process and are delivered when a
+  frozen process thaws; widget then refreshes immediately
+- tap on the widget (if configured) forces a refresh
+- `updatePeriodMillis` 30 minutes as a fallback (the system minimum)
+
+If the whole app process is killed (not just frozen), no mechanism
+can fire until the next tap or the 30-minute update. On Samsung this
+is handled by excluding the app from battery optimization
+(Settings - Apps - IP and VPN - Battery - Unrestricted).
+
+GeoIP lookups are cached for 5 minutes with a 15-second minimum gap;
+a burst of connectivity events within 8 seconds reuses the last
+result instead of hammering the service.
+
+## Build
+
+Requirements: JDK 17 (the JBR bundled with Android Studio works),
+Android SDK with platform 37 installed.
 
     ./gradlew :app:assembleDebug
 
-APK: app/build/outputs/apk/debug/app-debug.apk
+APK: `app/build/outputs/apk/debug/app-debug.apk`
+(minSdk 26, targetSdk 36, compileSdk 37)
 
-Установка на телефон:
+Install on a connected device:
 
     adb install -r app/build/outputs/apk/debug/app-debug.apk
 
-Затем: долгое нажатие на рабочий стол -> Виджеты -> "IP и VPN".
+Then long-press the home screen - Widgets - "IP and VPN".
+
+## License
+
+MIT - see [LICENSE](LICENSE).

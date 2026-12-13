@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IP и VPN</string>
+    <string name="widget_description">Публичный IP, страна и статус VPN. Без доступа к геолокации.</string>
+
+    <string name="no_network">Нет сети</string>
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_mobile">Мобильная сеть</string>
+    <string name="transport_ethernet">Ethernet</string>
+
+    <string name="local_ip_format">Локальный IP: %1$s</string>
+    <string name="battery_format">Батарея: %1$d%% (%2$s°)</string>
+    <string name="battery_format_plain">Батарея: %1$d%%</string>
+
+    <string name="widget_settings_title">Настройки виджета</string>
+    <string name="section_show">Показывать:</string>
+    <string name="show_status">Статус VPN / сети</string>
+    <string name="show_ip">Публичный IP</string>
+    <string name="show_country">Страну</string>
+    <string name="show_city">Город</string>
+    <string name="show_flag">Флаг страны</string>
+    <string name="show_local_ip">Локальный IP</string>
+    <string name="show_battery">Батарею</string>
+    <string name="show_updated">Время обновления</string>
+
+    <string name="bg_label">Фон виджета:</string>
+    <string name="bg_none">Прозрачный (без подложки)</string>
+    <string name="bg_plate">Плашка</string>
+    <string name="bg_plate_frame">Плашка с рамкой</string>
+    <string name="opacity_label">Прозрачность подложки: %1$d%%</string>
+
+    <string name="font_label">Размер шрифта:</string>
+    <string name="font_small">Маленький</string>
+    <string name="font_medium">Средний</string>
+    <string name="font_large">Большой</string>
+    <string name="font_huge">Огромный</string>
+
+    <string name="tap_label">Тап по виджету:</string>
+    <string name="tap_refresh">Обновить IP</string>
+    <string name="tap_settings">Открыть настройки</string>
+    <string name="tap_wifi">Настройки Wi-Fi</string>
+
+    <string name="text_color_label">Цвет текста:</string>
+    <string name="text_white">Белый</string>
+    <string name="text_black">Черный</string>
+
+    <string name="refresh_ip">Обновить IP</string>
+    <string name="done">Готово</string>
+
+    <string name="meta_source">Источник: %1$s%2$s</string>
+    <string name="meta_cached"> (кэш)</string>
+    <string name="meta_updated">Обновлено: %1$s</string>
+    <string name="meta_no_location">Геолокация не используется: ACCESS_FINE_LOCATION в манифесте нет.</string>
+</resources>

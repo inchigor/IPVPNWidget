@@ -1,5 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">IP и VPN</string>
-    <string name="widget_description">Публичный IP, страна и статус VPN. Без доступа к геолокации.</string>
+    <string name="app_name">IP and VPN</string>
+    <string name="widget_description">Public IP, country and VPN status. No location access.</string>
+
+    <string name="no_network">No network</string>
+    <string name="transport_wifi">Wi-Fi</string>
+    <string name="transport_mobile">Mobile network</string>
+    <string name="transport_ethernet">Ethernet</string>
+
+    <string name="local_ip_format">Local IP: %1$s</string>
+    <string name="battery_format">Battery: %1$d%% (%2$s°)</string>
+    <string name="battery_format_plain">Battery: %1$d%%</string>
+
+    <string name="widget_settings_title">Widget settings</string>
+    <string name="section_show">Show:</string>
+    <string name="show_status">VPN / network status</string>
+    <string name="show_ip">Public IP</string>
+    <string name="show_country">Country</string>
+    <string name="show_city">City</string>
+    <string name="show_flag">Country flag</string>
+    <string name="show_local_ip">Local IP</string>
+    <string name="show_battery">Battery</string>
+    <string name="show_updated">Last update time</string>
+
+    <string name="bg_label">Widget background:</string>
+    <string name="bg_none">Transparent (no backing)</string>
+    <string name="bg_plate">Plate</string>
+    <string name="bg_plate_frame">Plate with frame</string>
+    <string name="opacity_label">Background opacity: %1$d%%</string>
+
+    <string name="font_label">Font size:</string>
+    <string name="font_small">Small</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_large">Large</string>
+    <string name="font_huge">Huge</string>
+
+    <string name="tap_label">Tap action:</string>
+    <string name="tap_refresh">Refresh IP</string>
+    <string name="tap_settings">Open widget settings</string>
+    <string name="tap_wifi">Open Wi-Fi settings</string>
+
+    <string name="text_color_label">Text color:</string>
+    <string name="text_white">White</string>
+    <string name="text_black">Black</string>
+
+    <string name="refresh_ip">Refresh IP</string>
+    <string name="done">Done</string>
+
+    <string name="meta_source">Source: %1$s%2$s</string>
+    <string name="meta_cached"> (cached)</string>
+    <string name="meta_updated">Updated: %1$s</string>
+    <string name="meta_no_location">Location is not used: ACCESS_FINE_LOCATION is not in the manifest.</string>
 </resources>

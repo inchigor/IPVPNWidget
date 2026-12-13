@@ -1,5 +1,9 @@
 package by.inchigor.ipvpnwidget;
 
+import android.content.Context;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 /** Snapshot shown by both the widget and the main activity. */
@@ -7,6 +11,7 @@ public final class IpInfo {
     public String ip = "-";
     public String countryCode = "";
     public String countryName = "";
+    public String city = "";
     public String source = "";
     public long fetchedAt = 0L;
     public boolean stale = true;
@@ -21,11 +26,11 @@ public final class IpInfo {
         return vpn + "|" + underlying + "|" + localIp;
     }
 
-    public String statusLine() {
+    public String statusLine(String noNetworkLabel) {
         if (vpn) {
             return underlying.isEmpty() ? "VPN" : "VPN (" + underlying + ")";
         }
-        return underlying.isEmpty() ? "Нет сети" : underlying;
+        return underlying.isEmpty() ? noNetworkLabel : underlying;
     }
 
     public String localizedCountryName() {
@@ -39,21 +44,34 @@ public final class IpInfo {
         return (localized == null || localized.isEmpty()) ? countryName : localized;
     }
 
-    public String countryLine() {
+    public String countryLine(boolean includeFlag, boolean includeCity) {
         String name = localizedCountryName();
-        String flag = flagEmoji(countryCode);
-        if (!flag.isEmpty() && !name.isEmpty()) return flag + " " + name;
-        if (!flag.isEmpty()) return flag;
-        return name == null ? "" : name;
+        String flag = includeFlag ? flagEmoji(countryCode) : "";
+        StringBuilder out = new StringBuilder();
+        if (!flag.isEmpty()) out.append(flag);
+        if (!name.isEmpty()) {
+            if (out.length() > 0) out.append(' ');
+            out.append(name);
+        }
+        if (includeCity && city != null && !city.isEmpty()) {
+            if (out.length() > 0) out.append(" • ");
+            out.append(city);
+        }
+        return out.toString();
     }
 
-    public String batteryLine() {
+    public String batteryLine(Context context) {
         if (batteryPct < 0) return "";
-        String line = "Батарея: " + batteryPct + "%";
-        if (!Float.isNaN(batteryTempC)) {
-            line += " (" + String.format(Locale.getDefault(), "%.1f", batteryTempC) + "°)";
+        if (Float.isNaN(batteryTempC)) {
+            return context.getString(R.string.battery_format_plain, batteryPct);
         }
-        return line;
+        String temp = String.format(Locale.getDefault(), "%.1f", batteryTempC);
+        return context.getString(R.string.battery_format, batteryPct, temp);
+    }
+
+    public String updatedLine() {
+        if (fetchedAt <= 0) return "";
+        return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(fetchedAt));
     }
 
     /** Regional-indicator flag emoji from an ISO country code, e.g. HU -> flag. */
