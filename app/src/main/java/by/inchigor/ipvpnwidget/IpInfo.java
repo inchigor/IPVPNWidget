@@ -54,10 +54,20 @@ public final class IpInfo {
             out.append(name);
         }
         if (includeCity && city != null && !city.isEmpty()) {
-            if (out.length() > 0) out.append(" • ");
-            out.append(city);
+            String cleanCity = cleanCity(city);
+            if (!cleanCity.isEmpty()) {
+                if (out.length() > 0) out.append(" • ");
+                out.append(cleanCity);
+            }
         }
         return out.toString();
+    }
+
+    /** DB-IP appends district details like "Budapest (District XIII.)" - widget shows the city only. */
+    static String cleanCity(String raw) {
+        int paren = raw.indexOf('(');
+        String cleaned = paren > 0 ? raw.substring(0, paren).trim() : raw.trim();
+        return cleaned;
     }
 
     public String batteryLine(Context context) {
